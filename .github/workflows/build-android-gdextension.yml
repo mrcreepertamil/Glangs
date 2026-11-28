@@ -38,6 +38,23 @@ jobs:
       - name: Get official godot-cpp 10.0.0 bindings
         run: git clone --depth 1 --branch 10.0.0-stable https://github.com/godotengine/godot-cpp.git native/godot-cpp
 
+      - name: Enable response files for large godot-cpp archive
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("native/godot-cpp/SConstruct")
+          content = path.read_text()
+          needle = "library = env.GodotCPP()"
+          replacement = '''from SCons.Platform import TempFileMunge
+env["TEMPFILE"] = TempFileMunge
+env["ARCOM"] = "${TEMPFILE('$AR $ARFLAGS $TARGET $SOURCES')}"
+
+library = env.GodotCPP()'''
+          if needle not in content:
+              raise SystemExit("Could not find the godot-cpp archive build point")
+          path.write_text(content.replace(needle, replacement, 1))
+          PY
+
       - name: Install SCons
         run: python -m pip install --upgrade scons
 
