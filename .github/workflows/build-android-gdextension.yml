@@ -28,12 +28,12 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: "11076708"
-          packages: "ndk;27.2.12479018"
+          packages: "ndk;28.1.13356709"
 
       - name: Set Android NDK environment
         run: |
-          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.1.13356709" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.1.13356709" >> "$GITHUB_ENV"
 
       - name: Get official godot-cpp 10.0.0 bindings
         run: git clone --depth 1 --branch 10.0.0-stable https://github.com/godotengine/godot-cpp.git native/godot-cpp
