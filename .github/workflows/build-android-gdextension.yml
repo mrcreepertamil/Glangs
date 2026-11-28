@@ -46,10 +46,10 @@ jobs:
           content = path.read_text()
           needle = "library = env.GodotCPP()"
           replacement = '''from SCons.Platform import TempFileMunge
-env["TEMPFILE"] = TempFileMunge
-env["ARCOM"] = "${TEMPFILE('$AR $ARFLAGS $TARGET $SOURCES')}"
+          env["TEMPFILE"] = TempFileMunge
+          env["ARCOM"] = "${TEMPFILE('$AR $ARFLAGS $TARGET $SOURCES')}"
 
-library = env.GodotCPP()'''
+          library = env.GodotCPP()'''
           if needle not in content:
               raise SystemExit("Could not find the godot-cpp archive build point")
           path.write_text(content.replace(needle, replacement, 1))
