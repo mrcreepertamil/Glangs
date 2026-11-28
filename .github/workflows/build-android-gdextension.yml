@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - ".github/workflows/build-android-gdextension.yml"
+      - "native/my_extension/SConstruct"
+      - "native/my_extension/src/**"
+      - "native/my_extension/nexulmon.gdextension"
 
 jobs:
   build-android-arm64:
