@@ -17,9 +17,10 @@ private:
 
 protected:
 	static void _bind_methods();
-	void _ready() override;
 
 public:
+	void _ready() override;
+
 	void set_value(int64_t new_value);
 	int64_t get_value() const;
 	String describe() const;

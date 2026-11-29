@@ -17,11 +17,11 @@ private:
 
 protected:
 	static void _bind_methods();
-	void _ready() override;
 
 public:
-	String get_message() const;
+	void _ready() override;
 
+	String get_message() const;
 	void set_counter(int64_t value);
 	int64_t get_counter() const;
 	int64_t increment_counter(int64_t amount = 1);
