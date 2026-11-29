@@ -1,0 +1,7 @@
+[configuration]
+entry_symbol = "glangs_example_library_init"
+compatibility_minimum = "4.7"
+reloadable = true
+
+[libraries]
+android.arm64 = "res://native/modules/example/bin/android/libglangs_example.so"
