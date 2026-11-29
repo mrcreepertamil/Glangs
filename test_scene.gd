@@ -27,6 +27,14 @@ func _ready() -> void:
 		_show_failure("FAIL: GlangsExample has no get_message() method.")
 		return
 
+	var lifecycle_state: Dictionary = module_node.call("get_lifecycle_state")
+	if not bool(lifecycle_state.get("entered_tree", false)):
+		_show_failure("FAIL: C++ _enter_tree() was not called.")
+		return
+	if not bool(lifecycle_state.get("ready", false)):
+		_show_failure("FAIL: C++ _ready() was not called.")
+		return
+
 	module_node.connect("counter_changed", Callable(self, "_on_glangs_counter_changed"))
 	module_node.set("counter", 5)
 	if int(module_node.get("counter")) != 5:
@@ -46,6 +54,20 @@ func _ready() -> void:
 		return
 	var module_message := str(module_node.call("get_message"))
 
+	# Let an idle frame pass so Godot can call the native _process().
+	await get_tree().process_frame
+	lifecycle_state = module_node.call("get_lifecycle_state")
+	if int(lifecycle_state.get("process_calls", 0)) < 1:
+		_show_failure("FAIL: C++ _process() was not called.")
+		return
+
+	# Removing the node invokes _exit_tree() without freeing the object.
+	remove_child(module_node)
+	lifecycle_state = module_node.call("get_lifecycle_state")
+	if not bool(lifecycle_state.get("exited_tree", false)):
+		_show_failure("FAIL: C++ _exit_tree() was not called.")
+		return
+
 	if not ClassDB.class_exists("GlangsTemplateNode"):
 		_show_failure("FAIL: GlangsTemplateNode is not registered. Check the template library.")
 		return
@@ -64,12 +86,14 @@ func _ready() -> void:
 		"GLANGS C++ MODULE TEST: PASS!\n\n"
 		+ core_message + "\n\n"
 		+ module_message + "\n\n"
-		+ "Property, methods, default arguments and signal: PASS\n"
+		+ "Properties, methods, default arguments and signals: PASS\n"
+		+ "C++ _enter_tree(), _ready(), _process(), _exit_tree(): PASS\n\n"
 		+ template_message
 	)
 	print("GLANGS C++ MODULE TEST: PASS")
 	print(core_message)
 	print(module_message)
+	print("C++ Node lifecycle callbacks: PASS")
 	print(template_message)
 
 func _on_glangs_counter_changed(value: int) -> void:
