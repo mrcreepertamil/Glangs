@@ -56,6 +56,7 @@ func _ready() -> void:
 
 	# Let an idle frame pass so Godot can call the native _process().
 	await get_tree().process_frame
+	await get_tree().process_frame
 	lifecycle_state = module_node.call("get_lifecycle_state")
 	if int(lifecycle_state.get("process_calls", 0)) < 1:
 		_show_failure("FAIL: C++ _process() was not called.")
