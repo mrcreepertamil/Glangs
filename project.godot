@@ -12,3 +12,6 @@ window/size/viewport_height=1280
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/glangs/editor/plugin.cfg")
