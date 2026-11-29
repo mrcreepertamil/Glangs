@@ -69,30 +69,42 @@ jobs:
         working-directory: native/my_extension
         run: scons platform=android target=template_release arch=arm64 api_version=4.7
 
-      - name: Build Glangs example C++ module for Android ARM64
-        working-directory: native/modules/example
-        run: scons platform=android target=template_release arch=arm64 api_version=4.7
-
-      - name: Build Glangs C++ module template for Android ARM64
-        working-directory: native/modules/template
-        run: scons platform=android target=template_release arch=arm64 api_version=4.7
+      - name: Build every Glangs C++ module for Android ARM64
+        run: |
+          set -euo pipefail
+          found_module=0
+          for module_dir in native/modules/*/; do
+            if [ -f "${module_dir}SConstruct" ]; then
+              found_module=1
+              echo "Building Glangs module: $module_dir"
+              (cd "$module_dir" && scons platform=android target=template_release arch=arm64 api_version=4.7)
+            fi
+          done
+          if [ "$found_module" -eq 0 ]; then
+            echo "No Glangs modules with an SConstruct file were found."
+            exit 1
+          fi
 
       - name: Verify native libraries
         run: |
+          set -euo pipefail
           test -f native/my_extension/bin/android/libnexulmon.so
-          test -f native/modules/example/bin/android/libglangs_example.so
-          test -f native/modules/template/bin/android/libglangs_template.so
+          mapfile -t module_libraries < <(find native/modules -type f -path '*/bin/android/*.so' -print | sort)
+          if [ "${#module_libraries[@]}" -eq 0 ]; then
+            echo "No Android ARM64 Glangs module libraries were produced."
+            exit 1
+          fi
           file native/my_extension/bin/android/libnexulmon.so
-          file native/modules/example/bin/android/libglangs_example.so
-          file native/modules/template/bin/android/libglangs_template.so
+          for library in "${module_libraries[@]}"; do
+            file "$library"
+          done
 
       - name: Publish Android ARM64 libraries into the repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add native/my_extension/bin/android/libnexulmon.so
-          git add native/modules/example/bin/android/libglangs_example.so
-          git add native/modules/template/bin/android/libglangs_template.so
+          find native/modules -type f -path '*/bin/android/*.so' -print0 | xargs -0 -r git add --
           if ! git diff --cached --quiet; then
             git commit -m "Add built Android ARM64 Glangs C++ modules"
             git push
@@ -107,16 +119,9 @@ jobs:
           path: native/my_extension/bin/android/libnexulmon.so
           if-no-files-found: error
 
-      - name: Upload Glangs example Android ARM64 module
+      - name: Upload all Glangs Android ARM64 modules
         uses: actions/upload-artifact@v4
         with:
-          name: glangs-example-android-arm64
-          path: native/modules/example/bin/android/libglangs_example.so
-          if-no-files-found: error
-
-      - name: Upload Glangs template Android ARM64 module
-        uses: actions/upload-artifact@v4
-        with:
-          name: glangs-template-android-arm64
-          path: native/modules/template/bin/android/libglangs_template.so
+          name: glangs-modules-android-arm64
+          path: native/modules/*/bin/android/*.so
           if-no-files-found: error

@@ -9,7 +9,7 @@ The repository currently includes:
 - A separately compiled C++ module example that registers a Godot `Node`.
 - A reusable C++ module template under `native/modules/template/`.
 - A GDScript helper for loading and unloading compiled GDExtension modules.
-- An Android ARM64 GitHub Actions build for the core extension, example module, and template module.
+- An Android ARM64 GitHub Actions build that automatically builds every module folder containing an `SConstruct` file.
 
 The example module demonstrates registering a C++ class derived from `Node`, exposing a typed integer property, calling native methods from GDScript, using a default method argument, emitting a Godot signal from C++, and running native code from `_ready()`.
 
@@ -22,7 +22,7 @@ The example module demonstrates registering a C++ class derived from `Node`, exp
 5. Describe the library in a `.gdextension` file.
 6. Godot loads the library and registers its C++ classes.
 
-Start with [the module template](native/modules/template/README.md). General module structure and boundaries are documented in [native/modules/README.md](native/modules/README.md).
+Start with [the module template](native/modules/template/README.md). General module structure and automatic build discovery are documented in [native/modules/README.md](native/modules/README.md).
 
 ## Loading a module through Glangs
 
@@ -42,13 +42,12 @@ Pass the path to the `.gdextension` descriptor, not directly to the shared libra
 
 ## Build on GitHub
 
-The **Build NexulMon and Glangs Android GDExtensions** workflow builds the libraries for Android ARM64:
+The **Build NexulMon and Glangs Android GDExtensions** workflow builds the core extension and automatically discovers all module folders under `native/modules/` that contain an `SConstruct` file. It builds them for Android ARM64 and uploads them as artifacts.
 
 1. Open the repository's **Actions** tab.
 2. Select the build workflow.
 3. Choose **Run workflow**.
-4. Wait for the core extension, example module, and template module to compile.
-5. The workflow publishes the libraries to the repository and uploads separate artifacts.
+4. Wait for the core extension and all discovered C++ modules to compile.
 
 The workflow fetches the official `godot-cpp` 10.0.0 bindings and targets Godot 4.7.
 
