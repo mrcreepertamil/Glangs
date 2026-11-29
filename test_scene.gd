@@ -4,35 +4,51 @@ extends Control
 
 
 func _ready() -> void:
-    result_label.text = "Checking NexulMon C++ GDExtension..."
+	result_label.text = "Checking Glangs C++ modules..."
 
-    if not ClassDB.class_exists("NexulMonExample"):
-        _show_failure(
-            "FAIL: NexulMonExample is not registered.\n"
-            + "Check the GDExtension manifest, Android library, "
-            + "and Godot output log."
-        )
-        return
+	if not ClassDB.class_exists("NexulMonExample"):
+		_show_failure(
+			"FAIL: NexulMonExample is not registered.\n"
+			+ "Check the core GDExtension manifest and Android library."
+		)
+		return
 
-    var native_object: Object = ClassDB.instantiate("NexulMonExample")
-    if native_object == null:
-        _show_failure("FAIL: Godot found the class but could not create it.")
-        return
+	var core_object: Object = ClassDB.instantiate("NexulMonExample")
+	if core_object == null or not core_object.has_method("get_message"):
+		_show_failure("FAIL: Could not create the core C++ test object.")
+		return
 
-    if not native_object.has_method("get_message"):
-        _show_failure("FAIL: The native object has no get_message() method.")
-        return
+	var core_message := str(core_object.call("get_message"))
 
-    var native_message := str(native_object.call("get_message"))
-    result_label.text = (
-        "PASS!\n\n"
-        + "The NexulMon C++ GDExtension loaded.\n\n"
-        + native_message
-    )
-    print("NEXULMON GDEXTENSION TEST: PASS")
-    print(native_message)
+	if not ClassDB.class_exists("GlangsExample"):
+		_show_failure(
+			"FAIL: GlangsExample is not registered.\n"
+			+ "Check native/modules/example/glangs_example.gdextension "
+			+ "and its compiled library."
+		)
+		return
+
+	var module_node := ClassDB.instantiate("GlangsExample") as Node
+	if module_node == null:
+		_show_failure("FAIL: Godot found GlangsExample but could not create it.")
+		return
+
+	add_child(module_node)
+	if not module_node.has_method("get_message"):
+		_show_failure("FAIL: The example module has no get_message() method.")
+		return
+
+	var module_message := str(module_node.call("get_message"))
+	result_label.text = (
+		"GLANGS C++ MODULE TEST: PASS!\n\n"
+		+ core_message + "\n\n"
+		+ module_message
+	)
+	print("GLANGS C++ MODULE TEST: PASS")
+	print(core_message)
+	print(module_message)
 
 
 func _show_failure(message: String) -> void:
-    result_label.text = message
-    push_error("NEXULMON GDEXTENSION TEST: " + message)
+	result_label.text = message
+	push_error("GLANGS C++ MODULE TEST: " + message)
