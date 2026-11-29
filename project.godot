@@ -1,0 +1,14 @@
+; NexulMon Android GDExtension test project
+config_version=5
+
+[application]
+config/name="NexulMon GDExtension Test"
+run/main_scene="res://test_scene.tscn"
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1280
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
