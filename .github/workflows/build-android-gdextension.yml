@@ -1,5 +1,8 @@
 name: Build NexulMon Android GDExtension
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -69,6 +72,18 @@ jobs:
         run: |
           test -f native/my_extension/bin/android/libnexulmon.so
           file native/my_extension/bin/android/libnexulmon.so
+
+      - name: Publish Android ARM64 extension into the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add native/my_extension/bin/android/libnexulmon.so
+          if ! git diff --cached --quiet; then
+            git commit -m "Add built Android ARM64 GDExtension"
+            git push
+          else
+            echo "The Android extension binary is already up to date."
+          fi
 
       - name: Upload Android ARM64 extension
         uses: actions/upload-artifact@v4
