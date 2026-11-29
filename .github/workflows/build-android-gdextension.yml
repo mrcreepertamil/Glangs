@@ -1,4 +1,4 @@
-name: Build NexulMon Android GDExtension
+name: Build NexulMon and Glangs Android GDExtensions
 
 permissions:
   contents: write
@@ -11,12 +11,13 @@ on:
       - "native/my_extension/SConstruct"
       - "native/my_extension/src/**"
       - "native/my_extension/nexulmon.gdextension"
+      - "native/modules/**"
 
 jobs:
   build-android-arm64:
     runs-on: ubuntu-22.04
     steps:
-      - name: Check out NexulMon
+      - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -64,30 +65,44 @@ jobs:
       - name: Install SCons
         run: python -m pip install --upgrade scons
 
-      - name: Build NexulMon extension for Android ARM64
+      - name: Build core GDExtension for Android ARM64
         working-directory: native/my_extension
         run: scons platform=android target=template_release arch=arm64 api_version=4.7
 
-      - name: Verify output
+      - name: Build Glangs example C++ module for Android ARM64
+        working-directory: native/modules/example
+        run: scons platform=android target=template_release arch=arm64 api_version=4.7
+
+      - name: Verify native libraries
         run: |
           test -f native/my_extension/bin/android/libnexulmon.so
+          test -f native/modules/example/bin/android/libglangs_example.so
           file native/my_extension/bin/android/libnexulmon.so
+          file native/modules/example/bin/android/libglangs_example.so
 
-      - name: Publish Android ARM64 extension into the repository
+      - name: Publish Android ARM64 libraries into the repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add native/my_extension/bin/android/libnexulmon.so
+          git add native/modules/example/bin/android/libglangs_example.so
           if ! git diff --cached --quiet; then
-            git commit -m "Add built Android ARM64 GDExtension"
+            git commit -m "Add built Android ARM64 Glangs C++ module"
             git push
           else
-            echo "The Android extension binary is already up to date."
+            echo "The Android native libraries are already up to date."
           fi
 
-      - name: Upload Android ARM64 extension
+      - name: Upload core Android ARM64 extension
         uses: actions/upload-artifact@v4
         with:
           name: nexulmon-android-arm64
           path: native/my_extension/bin/android/libnexulmon.so
+          if-no-files-found: error
+
+      - name: Upload Glangs example Android ARM64 module
+        uses: actions/upload-artifact@v4
+        with:
+          name: glangs-example-android-arm64
+          path: native/modules/example/bin/android/libglangs_example.so
           if-no-files-found: error
