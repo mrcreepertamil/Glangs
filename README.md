@@ -1,22 +1,28 @@
-# Glangs — Godot Languages (Real C++ module prototype)
+# Glangs — Godot Languages
 
-Glangs is being developed as a framework for adding programming-language integrations to Godot. The first integration is native C++.
+Glangs is being developed as a framework for adding programming-language integrations to Godot. The first integration is **Real C++**: normal C++ source files compiled into native shared libraries and loaded by Godot.
 
-This repository currently contains:
-- A small core GDExtension used to verify native loading.
-- A separately compiled C++ module example.
+## Current C++ support
+
+The repository currently includes:
+- A core GDExtension used to verify native loading.
+- A separately compiled C++ module example that registers a Godot `Node`.
+- A reusable C++ module template under `native/modules/template/`.
 - A GDScript helper for loading and unloading compiled GDExtension modules.
-- A GitHub Actions workflow that builds both libraries for Android ARM64.
+- An Android ARM64 GitHub Actions build for the core extension, example module, and template module.
 
-## How the C++ module workflow works
+The example module demonstrates registering a C++ class derived from `Node`, exposing a typed integer property, calling native methods from GDScript, using a default method argument, emitting a Godot signal from C++, and running native code from `_ready()`.
 
-1. Write normal C++ source files in a module folder, such as `native/modules/example/src/`.
-2. Make the module expose Godot classes using `godot-cpp`.
-3. Build the module into a native shared library (`.so` on Android).
-4. Describe the library in a `.gdextension` file.
-5. Godot loads the extension and registers its C++ classes. Those classes can then be created from Godot and can inherit from engine classes such as `Node`.
+## How a C++ module works
 
-The example module registers `GlangsExample`, a native `Node` class. Its `_ready()` method prints a message and its `get_message()` method returns a string.
+1. Write normal C++ source and header files in a module folder.
+2. Use the official `godot-cpp` bindings to interact with Godot.
+3. Register native classes in the module's GDExtension entry point.
+4. Compile the module into a shared library (`.so` on Android).
+5. Describe the library in a `.gdextension` file.
+6. Godot loads the library and registers its C++ classes.
+
+Start with [the module template](native/modules/template/README.md). General module structure and boundaries are documented in [native/modules/README.md](native/modules/README.md).
 
 ## Loading a module through Glangs
 
@@ -24,42 +30,48 @@ The helper is at `res://addons/glangs/glangs.gd` and has the global class name `
 
 ```gdscript
 var result := Glangs.load_module(
-    "res://path/to/my_module.gdextension"
+    "res://native/modules/example/glangs_example.gdextension"
 )
-
 if result == OK:
     print("C++ module loaded")
 else:
     push_error("Could not load C++ module: " + str(result))
 ```
 
-The path must point to the `.gdextension` descriptor, not directly to the shared library. A descriptor already loaded by Godot can report that it is already loaded. Do not unload a module while objects from that module are still in use.
+Pass the path to the `.gdextension` descriptor, not directly to the shared library. Do not unload a module while objects from that module are still in use.
 
 ## Build on GitHub
 
-1. Open the **Actions** tab.
-2. Select **Build NexulMon and Glangs Android GDExtensions**.
-3. Choose **Run workflow**.
-4. Wait for both native libraries to compile.
-5. The workflow publishes the Android ARM64 libraries in the repository and uploads separate artifacts.
+The **Build NexulMon and Glangs Android GDExtensions** workflow builds the libraries for Android ARM64:
 
-The workflow fetches the official `godot-cpp` 4.7 bindings at build time.
+1. Open the repository's **Actions** tab.
+2. Select the build workflow.
+3. Choose **Run workflow**.
+4. Wait for the core extension, example module, and template module to compile.
+5. The workflow publishes the libraries to the repository and uploads separate artifacts.
+
+The workflow fetches the official `godot-cpp` 10.0.0 bindings and targets Godot 4.7.
 
 ## Test in Godot Android Editor
 
 1. Open this project in Godot 4.7.
 2. Wait for the GDExtension files and native libraries to be available.
 3. Run the main test scene.
-4. **GLANGS C++ MODULE TEST: PASS** means Godot registered and instantiated both the core test class and the separately compiled `GlangsExample` class.
+4. **GLANGS C++ MODULE TEST: PASS** confirms that the test scene found and instantiated the core class, example module, and template module, and tested the example's property, methods, default argument, and signal.
 
-## Current scope and limitations
+A successful CI build confirms compilation and linking. Running the test scene on the target device confirms runtime loading.
 
-- This is the first **compiled C++ module** milestone. It proves that ordinary C++ source can be built into a separate native library and its Godot classes loaded.
-- It is **not yet a complete custom C++ script language**. It does not yet make arbitrary `.cpp` files attachable as Script resources in the Inspector, provide a C++ code editor, or implement Godot's `ScriptLanguageExtension` / `ScriptExtension` interfaces. Those are later milestones.
-- Android cannot compile arbitrary C++ source from inside the Godot project with this setup. The current Android build is performed by GitHub Actions; the resulting ARM64 library is then included in the project.
-- The checked-in libraries target Android ARM64. They are not desktop libraries.
-- A successful CI build confirms compilation and linking. Run the test scene on the target Godot device to confirm runtime loading.
+## What is not finished yet
+
+This is still the **compiled C++ module layer**, not the complete custom C++ scripting language. Arbitrary `.cpp` files are not yet attachable as Script resources in the Inspector. The project still needs:
+- A real `ScriptLanguageExtension` implementation for C++.
+- A `ScriptExtension` resource that owns source code, compilation state, and script instances.
+- A compiler/build pipeline for project-authored C++ scripts.
+- Script instance lifecycle and safe binding to Godot objects.
+- Editor integration, diagnostics, and code editing support.
+
+Android cannot compile arbitrary C++ source from inside this project with the current setup. The current Android libraries are built by GitHub Actions and target Android ARM64. Desktop platforms need their own library builds and descriptor entries.
 
 ## Project naming
 
-The framework concept is called **Glangs**. Existing core files still use the historical NexulMon names; they have not been mass-renamed in this prototype.
+The framework concept is called **Glangs**. Some core files still use historical NexulMon names; they have not been mass-renamed in this stage.
