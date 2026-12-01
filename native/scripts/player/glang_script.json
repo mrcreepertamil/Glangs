@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "name": "Player",
+  "class_name": "GlangPlayerScript",
+  "base_type": "Node",
+  "source": "src/glang_player_script.cpp",
+  "entry_symbol": "glang_player_script_init",
+  "target": "android-arm64"
+}
