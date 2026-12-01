@@ -1,8 +1,8 @@
-; Glangs Android GDExtension test project
+; Glang Android GDExtension test project
 config_version=5
 
 [application]
-config/name="Glangs Android"
+config/name="Glang"
 run/main_scene="res://test_scene.tscn"
 
 [display]
