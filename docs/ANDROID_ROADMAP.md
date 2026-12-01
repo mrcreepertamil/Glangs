@@ -30,11 +30,12 @@ This roadmap targets **Godot 4.7 on Android ARM64 only**. Other platforms and ar
 
 This is ahead-of-time native class packaging. It is not a custom Script resource and does not yet allow direct .cpp attachment in the Inspector.
 
-### 3. Implement the language and Script resource layer — not implemented
+### 3. Implement the language and Script resource layer — initial API probe added
 
-- Implement and register the C++ language integration using ScriptLanguageExtension.
-- Implement ScriptExtension with source storage, validation, reload, and instance lifecycle.
-- Define how compiled script classes bind to target Godot Objects.
+- Added native GlangScriptLanguage deriving from ScriptLanguageExtension.
+- Added native GlangScript deriving from ScriptExtension.
+- Added a separate Android ARM64 GDExtension target and CI build step to verify the godot-cpp bindings expose both base classes.
+- Still needed: language callbacks, source storage, validation, reload, ScriptInstance creation, and binding compiled script classes to Godot Objects.
 - Report compiler and validation diagnostics.
 
 ### 4. Android script build and deployment — partial foundation
