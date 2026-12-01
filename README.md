@@ -93,6 +93,20 @@ The workflow uses the official godot-cpp 10.0.0 bindings and targets Godot 4.7 A
 
 The native package example and generator are tooling foundations; they do not mean the full scripting language is finished.
 
+
+## Native scripting-language integration — first probe
+
+The first native language-runtime probe is under `native/language/`:
+
+- `GlangScriptLanguage` derives from Godot's `ScriptLanguageExtension`.
+- `GlangScript` derives from Godot's `ScriptExtension`.
+- Both classes are registered by a separate Android ARM64 GDExtension.
+- The Android workflow now builds and uploads this probe separately.
+
+This milestone checks whether the Godot 4.7 `godot-cpp` bindings expose the required virtual base classes to a GDExtension. The build result is the gate for choosing the next implementation step.
+
+**Not implemented yet:** language callbacks, C++ parsing/compilation, script source storage, ScriptInstance creation, attaching a `.cpp` resource to a Node, or runtime execution. The probe is not yet a usable scripting language.
+
 ## Naming
 
 The framework and Godot project display name are Glang. The GitHub repository remains named Glangs for now. Some original native extension files retain historical NexulMon names for compatibility.
