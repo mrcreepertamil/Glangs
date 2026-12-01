@@ -1,0 +1,6 @@
+[configuration]
+entry_symbol = "glang_language_init"
+compatibility_minimum = "4.7"
+
+[libraries]
+android.arm64 = "res://native/language/bin/android/libglang_language.so"
