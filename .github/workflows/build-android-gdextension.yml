@@ -1,4 +1,4 @@
-name: Build Glangs Android GDExtensions
+name: Build Glang Android GDExtensions
 
 # Cancel an older build when a newer run starts for the same branch/ref.
 concurrency:
@@ -17,6 +17,7 @@ on:
       - "native/my_extension/src/**"
       - "native/my_extension/nexulmon.gdextension"
       - "native/modules/**"
+      - "native/scripts/**"
 
 jobs:
   build-android-arm64:
@@ -74,19 +75,35 @@ jobs:
         working-directory: native/my_extension
         run: scons platform=android target=template_release arch=arm64 api_version=4.7
 
-      - name: Build every Glangs C++ module for Android ARM64
+      - name: Build every Glang C++ module for Android ARM64
         run: |
           set -euo pipefail
           found_module=0
           for module_dir in native/modules/*/; do
             if [ -f "${module_dir}SConstruct" ]; then
               found_module=1
-              echo "Building Glangs module: $module_dir"
+              echo "Building Glang module: $module_dir"
               (cd "$module_dir" && scons platform=android target=template_release arch=arm64 api_version=4.7)
             fi
           done
           if [ "$found_module" -eq 0 ]; then
-            echo "No Glangs modules with an SConstruct file were found."
+            echo "No Glang modules with an SConstruct file were found."
+            exit 1
+          fi
+
+      - name: Build every Glang C++ script package for Android ARM64
+        run: |
+          set -euo pipefail
+          found_script=0
+          for script_dir in native/scripts/*/; do
+            if [ -f "${script_dir}SConstruct" ]; then
+              found_script=1
+              echo "Building Glang C++ script package: $script_dir"
+              (cd "$script_dir" && scons platform=android target=template_release arch=arm64 api_version=4.7)
+            fi
+          done
+          if [ "$found_script" -eq 0 ]; then
+            echo "No Glang C++ script packages with an SConstruct file were found."
             exit 1
           fi
 
@@ -95,12 +112,17 @@ jobs:
           set -euo pipefail
           test -f native/my_extension/bin/android/libnexulmon.so
           mapfile -t module_libraries < <(find native/modules -type f -path '*/bin/android/*.so' -print | sort)
+          mapfile -t script_libraries < <(find native/scripts -type f -path '*/bin/android/*.so' -print | sort)
           if [ "${#module_libraries[@]}" -eq 0 ]; then
-            echo "No Android ARM64 Glangs module libraries were produced."
+            echo "No Android ARM64 Glang module libraries were produced."
+            exit 1
+          fi
+          if [ "${#script_libraries[@]}" -eq 0 ]; then
+            echo "No Android ARM64 Glang script package libraries were produced."
             exit 1
           fi
           file native/my_extension/bin/android/libnexulmon.so
-          for library in "${module_libraries[@]}"; do
+          for library in "${module_libraries[@]}" "${script_libraries[@]}"; do
             file "$library"
           done
 
@@ -109,9 +131,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add native/my_extension/bin/android/libnexulmon.so
-          find native/modules -type f -path '*/bin/android/*.so' -print0 | xargs -0 -r git add --
+          find native/modules native/scripts -type f -path '*/bin/android/*.so' -print0 | xargs -0 -r git add --
           if ! git diff --cached --quiet; then
-            git commit -m "Add built Android ARM64 Glangs C++ modules"
+            git commit -m "Add built Android ARM64 Glang native packages"
             git push
           else
             echo "The Android native libraries are already up to date."
@@ -120,13 +142,20 @@ jobs:
       - name: Upload core Android ARM64 extension
         uses: actions/upload-artifact@v4
         with:
-          name: nexulmon-android-arm64
+          name: glang-core-android-arm64
           path: native/my_extension/bin/android/libnexulmon.so
           if-no-files-found: error
 
-      - name: Upload all Glangs Android ARM64 modules
+      - name: Upload all Glang Android ARM64 modules
         uses: actions/upload-artifact@v4
         with:
-          name: glangs-modules-android-arm64
+          name: glang-modules-android-arm64
           path: native/modules/*/bin/android/*.so
+          if-no-files-found: error
+
+      - name: Upload all Glang Android ARM64 script packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: glang-scripts-android-arm64
+          path: native/scripts/*/bin/android/*.so
           if-no-files-found: error
