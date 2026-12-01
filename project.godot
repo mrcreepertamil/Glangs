@@ -1,8 +1,8 @@
-; NexulMon Android GDExtension test project
+; Glangs Android GDExtension test project
 config_version=5
 
 [application]
-config/name="NexulMon GDExtension Test"
+config/name="Glangs Android"
 run/main_scene="res://test_scene.tscn"
 
 [display]
