@@ -11,6 +11,7 @@ The repository currently has a native GDExtension foundation, reusable C++ modul
 - Expose C++ methods, typed properties, default arguments, and signals to Godot.
 - Use Godot Node lifecycle callbacks from registered C++ classes.
 - Start a project-authored C++ package from the example under native/scripts/player/.
+- Generate new C++ package boilerplate with `python tools/new_glang_script.py EnemyAI`.
 - Describe a C++ package with glang_script.json and build it into an Android ARM64 shared library.
 - Automatically build native modules and C++ script packages through GitHub Actions.
 - Use the editor helper for common C++ Node lifecycle method declarations.
@@ -37,7 +38,21 @@ Each package under native/scripts/ is compiled ahead of time into a native GDExt
 
 The Player example registers a GlangPlayerScript Node class. Build the Android workflow, include the generated library and descriptor in the project, load the descriptor, and instantiate the registered native class.
 
-See native/scripts/README.md and native/scripts/player/README.md.
+### Generate a package
+
+From the repository root, run:
+
+```sh
+python tools/new_glang_script.py EnemyAI
+```
+
+Optional base class:
+
+```sh
+python tools/new_glang_script.py CameraController --base Camera2D
+```
+
+The generator creates a package under `native/scripts/` with a header, implementation, registration entry point, GDExtension descriptor, SCons build file, manifest, and README. Commit and push the generated package, then run the **Build Glang Android GDExtensions** workflow.
 
 **Important limitation:** this is a package/build/registration path, not yet a true C++ Script resource. A .cpp file cannot yet be attached directly to a Node in the Inspector. The current package compiles into a registered native class.
 
@@ -76,7 +91,7 @@ The workflow uses the official godot-cpp 10.0.0 bindings and targets Godot 4.7 A
 - Syntax-aware editing, diagnostics, templates, and reload support.
 - Runtime validation on an Android device.
 
-The native package example is the first step toward those features; it does not mean the full scripting language is finished.
+The native package example and generator are tooling foundations; they do not mean the full scripting language is finished.
 
 ## Naming
 
