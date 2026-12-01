@@ -18,6 +18,7 @@ on:
       - "native/my_extension/nexulmon.gdextension"
       - "native/modules/**"
       - "native/scripts/**"
+      - "native/language/**"
 
 jobs:
   build-android-arm64:
@@ -107,10 +108,15 @@ jobs:
             exit 1
           fi
 
+      - name: Build Glang scripting-language extension for Android ARM64
+        working-directory: native/language
+        run: scons platform=android target=template_release arch=arm64 api_version=4.7
+
       - name: Verify native libraries
         run: |
           set -euo pipefail
           test -f native/my_extension/bin/android/libnexulmon.so
+          test -f native/language/bin/android/libglang_language.so
           mapfile -t module_libraries < <(find native/modules -type f -path '*/bin/android/*.so' -print | sort)
           mapfile -t script_libraries < <(find native/scripts -type f -path '*/bin/android/*.so' -print | sort)
           if [ "${#module_libraries[@]}" -eq 0 ]; then
@@ -122,6 +128,7 @@ jobs:
             exit 1
           fi
           file native/my_extension/bin/android/libnexulmon.so
+          file native/language/bin/android/libglang_language.so
           for library in "${module_libraries[@]}" "${script_libraries[@]}"; do
             file "$library"
           done
@@ -130,7 +137,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add native/my_extension/bin/android/libnexulmon.so
+          git add native/my_extension/bin/android/libnexulmon.so native/language/bin/android/libglang_language.so
           find native/modules native/scripts -type f -path '*/bin/android/*.so' -print0 | xargs -0 -r git add --
           if ! git diff --cached --quiet; then
             git commit -m "Add built Android ARM64 Glang native packages"
@@ -138,6 +145,13 @@ jobs:
           else
             echo "The Android native libraries are already up to date."
           fi
+
+      - name: Upload Glang language runtime probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: glang-language-android-arm64
+          path: native/language/bin/android/libglang_language.so
+          if-no-files-found: error
 
       - name: Upload core Android ARM64 extension
         uses: actions/upload-artifact@v4
