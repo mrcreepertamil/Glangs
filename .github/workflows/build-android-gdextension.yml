@@ -1,4 +1,4 @@
-name: Build NexulMon and Glangs Android GDExtensions
+name: Build Glangs Android GDExtensions
 
 # Cancel an older build when a newer run starts for the same branch/ref.
 concurrency:
